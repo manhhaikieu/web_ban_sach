@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head th:replace="~{admin/layout :: head}">
+</head>
+
+<body>
+    <div class="wrapper d-flex align-items-stretch">
+        <nav id="sidebar" th:replace="~{admin/layout :: sidebar}">
+        </nav>
+
+        <div id="content" class="p-4 p-md-5 pt-5">
+            <div th:replace="~{admin/layout :: topbar}"></div>
+
+            <div class="container-fluid mt-4">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card shadow-sm chart-card" style="height: 75vh;">
+                            <div class="card-header bg-white border-0 py-3">
+                                <h4 class="card-title m-0"><i class="bi bi-chat-dots-fill text-primary me-2"></i>User
+                                    Support Dashboard</h4>
+                            </div>
+                            <div class="card-body p-0 d-flex" style="height: 100%; overflow: hidden;">
+
+                                <!-- Left Sidebar: User List -->
+                                <div class="user-list-sidebar border-end"
+                                    style="width: 280px; background: #f8f9fa; display: flex; flex-direction: column;">
+                                    <div class="p-3 border-bottom bg-white">
+                                        <input type="text" class="form-control" placeholder="Search users...">
+                                    </div>
+                                    <div id="userList" class="list-group list-group-flush"
+                                        style="overflow-y: auto; flex: 1;">
+                                        <!-- User items will be injected here -->
+                                        <div class="text-center p-4 text-muted small">
+                                            No active chats
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Side: Chat Area -->
+                                <div class="chat-area flex-fill d-flex flex-column" style="background: #fff;">
+
+                                    <!-- Chat Header -->
+                                    <div id="activeChatHeader"
+                                        class="p-3 border-bottom d-flex align-items-center justify-content-between bg-white"
+                                        style="display: none !important;">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+                                                style="width: 40px; height: 40px;">
+                                                <i class="bi bi-person h5 m-0"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="m-0" id="currentChatUser">Select a user</h6>
+                                                <small class="text-success"><i class="bi bi-circle-fill"
+                                                        style="font-size: 8px;"></i> Online</small>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-danger" title="End Chat"><i
+                                                class="bi bi-x-lg"></i></button>
+                                    </div>
+
+                                    <!-- Messages Area -->
+                                    <div id="chatMessages" class="flex-fill p-4"
+                                        style="overflow-y: auto; background: #f0f2f5;">
+                                        <div class="text-center text-muted mt-5">
+                                            <i class="bi bi-chat-square-text display-4 mb-3 d-block"></i>
+                                            <h5>Select a user to start chatting</h5>
+                                            <p>Incoming messages from users will appear in the list on the left.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Input Area -->
+                                    <div id="chatInputArea" class="p-3 bg-white border-top" style="display: none;">
+                                        <div class="input-group">
+                                            <input type="text" id="messageInput" class="form-control border-0 bg-light"
+                                                placeholder="Type a message..." style="padding: 12px;">
+                                            <button onclick="sendMessage()" class="btn btn-primary px-4"><i
+                                                    class="bi bi-send-fill"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{admin/layout :: scripts}"></th:block>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.1.4/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script>
+        var stompClient = null;
+        var adminUsername = "ADMIN";
+        var selectedUser = null;
+
+        // Dictionary to store conversation history: { 'username': [ {sender, content, type}, ... ] }
+        var conversations = {};
+
+        function connect() {
+            var socket = new SockJS('/ws');
+            stompClient = Stomp.over(socket);
+            stompClient.connect({}, function (frame) {
+                console.log('Connected: ' + frame);
+
+                // Subscribe to Admin topic to receive ALL user messages
+                stompClient.subscribe('/topic/admin/messages', function (packet) {
+                    var message = JSON.parse(packet.body);
+                    handleIncomingMessage(message);
+                });
+
+                // Fetch Active Users List
+                fetchActiveUsers();
+            });
+        }
+
+        function fetchActiveUsers() {
+            fetch('/api/chat/users')
+                .then(response => response.json())
+                .then(users => {
+                    users.forEach(user => {
+                        // Add to list if not exists
+                        if (!conversations[user]) {
+                            conversations[user] = []; // Will fetch history on click
+                            addUserToList(user);
+                        }
+                    });
+                })
+                .catch(err => console.error("Error fetching active users", err));
+        }
+
+        function handleIncomingMessage(message) {
+            var sender = message.sender;
+
+            // If new user, add to conversations
+            if (!conversations[sender]) {
+                conversations[sender] = [];
+                addUserToList(sender);
+            }
+
+            // Store message (only if CHAT, or maybe all? Let's treat JOIN just for list update)
+            if (message.type === 'CHAT') {
+                conversations[sender].push(message);
+
+                // If currently viewing this user, append to view
+                if (selectedUser === sender) {
+                    appendMessageToView(message);
+                } else {
+                    markUserAsUnread(sender);
+                }
+            }
+        }
+
+        function addUserToList(username) {
+            var list = document.getElementById('userList');
+            // Remove "No active chats" if present
+            if (list.querySelector('.text-center')) {
+                list.innerHTML = '';
+            }
+
+            var item = document.createElement('a');
+            item.href = "#";
+            item.className = "list-group-item list-group-item-action user-item px-3 py-3 border-0 border-bottom settings-tray--right";
+            item.setAttribute('data-user', username);
+            item.onclick = function () { selectUser(username); };
+            item.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <div class="avatar-circle bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <span class="h6 m-0">${username.charAt(0).toUpperCase()}</span>
+                    </div>
+                    <div class="flex-fill" style="overflow: hidden;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 text-truncate" style="max-width: 130px; color: black; font-weight: bold;">${username}</h6>
+                            <small class="text-muted" style="font-size: 0.7rem;">Now</small>
+                        </div>
+                        <p class="mb-0 text-muted text-truncate small">New message</p>
+                    </div>
+                </div>
+            `;
+            list.prepend(item); // Add to top
+        }
+
+        function selectUser(username) {
+            selectedUser = username;
+
+            // Update UI Header
+            document.getElementById('currentChatUser').innerText = username;
+            document.getElementById('activeChatHeader').style.setProperty('display', 'flex', 'important');
+            document.getElementById('chatInputArea').style.display = 'block';
+
+            // Clear message area and load history
+            var chatArea = document.getElementById('chatMessages');
+            chatArea.innerHTML = '';
+
+            // Highlight active user in list
+            document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active', 'bg-light'));
+            var activeItem = document.querySelector(`[data-user="${username}"]`);
+            if (activeItem) activeItem.classList.add('active', 'bg-light');
+
+            // Fetch History from Backend
+            fetch('/api/chat/history?user=' + username)
+                .then(response => response.json())
+                .then(messages => {
+                    conversations[username] = messages;
+                    messages.forEach(msg => {
+                        appendMessageToView(msg);
+                    });
+                })
+                .catch(err => console.error("Error loading history", err));
+        }
+
+        function markUserAsUnread(username) {
+            // In a real app, add a badge. For now, we trust the "New message" text or add a dot.
+        }
+
+        function sendMessage() {
+            var input = document.getElementById('messageInput');
+            var content = input.value.trim();
+
+            if (content && stompClient && selectedUser) {
+                var chatMessage = {
+                    sender: adminUsername,
+                    recipient: selectedUser,
+                    content: content,
+                    type: 'CHAT'
+                };
+
+                // Send reply to specific user
+                stompClient.send("/app/chat.replyToUser", {}, JSON.stringify(chatMessage));
+
+                // Add to local history and view
+                // We construct a message object that looks like incoming but from Admin
+                conversations[selectedUser].push(chatMessage);
+                appendMessageToView(chatMessage);
+
+                input.value = '';
+            }
+        }
+
+        function appendMessageToView(message) {
+            var chatArea = document.getElementById('chatMessages');
+            var isMe = message.sender === adminUsername;
+
+            var div = document.createElement('div');
+            div.className = `d-flex mb-3 ${isMe ? 'justify-content-end' : 'justify-content-start'}`;
+
+            div.innerHTML = `
+                <div class="${isMe ? 'bg-primary text-white' : 'bg-white text-dark shadow-sm'} p-3 rounded" style="max-width: 70%; border-radius: 15px;">
+                    <p class="mb-0">${message.content}</p>
+                </div>
+            `;
+
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        document.getElementById('messageInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        connect();
+    </script>
+
+    <style>
+        .user-item:hover {
+            background-color: #f1f1f1;
+            cursor: pointer;
+        }
+
+        .user-item.active {
+            background-color: #e9ecef;
+        }
+    </style>
+</body>
+
+</html>

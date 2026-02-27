@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container">
+        <h2 class="mb-4 text-center text-primary">Thanh toán</h2>
+        <div class="row g-5">
+            <!-- Order Summary Column -->
+            <div class="col-md-5 col-lg-4 order-md-last">
+                <div class="card shadow-lg p-4 rounded-4 border-0">
+                    <h4 class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-primary">Giỏ hàng</span>
+                        <span class="badge bg-primary rounded-pill" th:text="${cart.cartItems.size()}">0</span>
+                    </h4>
+                    <ul class="list-group mb-3">
+                        <li class="list-group-item d-flex justify-content-between lh-sm"
+                            th:each="item : ${cart.cartItems}">
+                            <div>
+                                <h6 class="my-0" th:text="${item.bookName}">Product name</h6>
+                                <small class="text-muted"
+                                    th:text="'SL: ' + ${item.quantity} + ' x ' + ${#numbers.formatDecimal(item.price, 1, 2)}"></small>
+                            </div>
+                            <span class="text-muted"
+                                th:text="${#numbers.formatDecimal(item.price * item.quantity, 1, 2)}"></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <span class="text-success">Tổng tiền</span>
+                            <strong class="text-success" th:text="${#numbers.formatDecimal(totalPrice, 1, 2)}"></strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Checkout Form Column -->
+            <div class="col-md-7 col-lg-8">
+                <div class="card shadow-lg p-4 rounded-4 border-0">
+                    <h4 class="mb-3 text-primary">Thông tin giao hàng</h4>
+                    <form th:action="@{/cart/checkout}" th:object="${checkoutRequest}" method="post">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="recipientName" class="form-label fw-bold">Tên người nhận</label>
+                                <input type="text" class="form-control" id="recipientName" th:field="*{recipientName}"
+                                    placeholder="Nhập họ và tên">
+                                <div class="text-danger" th:if="${#fields.hasErrors('recipientName')}"
+                                    th:errors="*{recipientName}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="shippingAddress" class="form-label fw-bold">Địa chỉ giao hàng</label>
+                                <input type="text" class="form-control" id="shippingAddress"
+                                    th:field="*{shippingAddress}" placeholder="Nhập địa chỉ nhận hàng">
+                                <div class="text-danger" th:if="${#fields.hasErrors('shippingAddress')}"
+                                    th:errors="*{shippingAddress}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="phoneNumber" class="form-label fw-bold">Số điện thoại</label>
+                                <input type="tel" class="form-control" id="phoneNumber" th:field="*{phoneNumber}"
+                                    placeholder="09xxxxxxxx">
+                                <div class="text-danger" th:if="${#fields.hasErrors('phoneNumber')}"
+                                    th:errors="*{phoneNumber}"></div>
+                                <div class="form-text">Định dạng: 10 chữ số</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <button class="w-100 btn btn-success btn-lg fw-bold" type="submit">Đặt hàng</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin tài khoản</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-lg rounded-4 border-0">
+                    <div class="card-header bg-primary text-white text-center py-4 rounded-top-4">
+                        <i class="bi bi-person-circle display-1"></i>
+                        <h3 class="mt-2 text-white">Thông tin cá nhân</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3 border-bottom pb-2">
+                            <label class="small text-muted text-uppercase fw-bold">Tên đăng nhập</label>
+                            <h5 th:text="${user.username}" class="fw-bold text-dark">Username</h5>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <label class="small text-muted text-uppercase fw-bold">Email</label>
+                            <h5 th:text="${user.email}" class="text-dark">email@example.com</h5>
+                        </div>
+                        <div class="mb-3 border-bottom pb-2">
+                            <label class="small text-muted text-uppercase fw-bold">Số điện thoại</label>
+                            <h5 th:text="${user.phone != null} ? ${user.phone} : 'Chưa cập nhật'" class="text-dark">
+                                0123456789</h5>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small text-muted text-uppercase fw-bold">Vai trò</label>
+                            <div>
+                                <span th:each="role : ${user.roles}" th:text="${role.name}"
+                                    class="badge bg-secondary me-1">USER</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light p-3 text-center rounded-bottom-4">
+                        <a href="/" class="btn btn-outline-primary">Quay lại trang chủ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+
+</html>

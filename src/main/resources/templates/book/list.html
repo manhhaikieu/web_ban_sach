@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity4"
+    lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Book List</title>
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <!-- Hidden element to pass user role to JavaScript -->
+    <div id="user-role" sec:authorize="hasAnyAuthority('ADMIN')" style="display:none;">ADMIN</div>
+
+    <div class="container">
+        <table class="table">
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Action</th>
+            </tr>
+            <tbody id="book-table-body">
+            </tbody>
+        </table>
+    </div>
+
+    <script th:src="@{/js/jquery-3.6.4.min.js}"></script>
+    <script th:src="@{/js/list.js}"></script>
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+
+</html>

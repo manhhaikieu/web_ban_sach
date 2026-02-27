@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử đặt hàng</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container mt-5">
+        <h2 class="text-center text-primary mb-4">Lịch sử đặt hàng</h2>
+        <div class="card shadow-lg rounded-4 border-0">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Mã đơn</th>
+                                <th scope="col">Ngày đặt</th>
+                                <th scope="col">Người nhận</th>
+                                <th scope="col">Địa chỉ</th>
+                                <th scope="col" class="text-end">Tổng tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="invoice : ${invoices}">
+                                <td th:text="'#' + ${invoice.id}" class="fw-bold text-primary"></td>
+                                <td th:text="${#dates.format(invoice.invoiceDate, 'dd-MM-yyyy HH:mm')}"></td>
+                                <td th:text="${invoice.recipientName}"></td>
+                                <td th:text="${invoice.shippingAddress}"></td>
+                                <td th:text="${#numbers.formatDecimal(invoice.price, 1, 2)} + ' $'"
+                                    class="text-end fw-bold text-success"></td>
+                            </tr>
+                            <tr th:if="${invoices.empty}">
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    Bạn chưa có đơn hàng nào.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light p-3 text-center rounded-bottom-4">
+                <a href="/books" class="btn btn-primary">Tiếp tục mua sắm</a>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+
+</html>

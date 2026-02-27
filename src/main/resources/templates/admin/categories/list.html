@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head th:replace="~{admin/layout :: head}"></head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav th:replace="~{admin/layout :: sidebar(activePage='categories')}"></nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <!-- Topbar -->
+        <div th:replace="~{admin/layout :: topbar}"></div>
+
+        <!-- Main Content -->
+        <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-dark fw-bold">Quản lý Danh mục</h2>
+                <div>
+                    <a href="/admin/categories/add" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm Danh
+                        mục</a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Tên danh mục</th>
+                                    <th scope="col">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="category : ${categories}">
+                                    <td th:text="${category.id}">1</td>
+                                    <td th:text="${category.name}" class="fw-bold">Category Name</td>
+                                    <td>
+                                        <a th:href="@{/admin/categories/edit/{id}(id=${category.id})}"
+                                            class="btn btn-sm btn-outline-primary me-2"><i class="bi bi-pencil"></i>
+                                            Sửa</a>
+                                        <a th:href="@{/admin/categories/delete/{id}(id=${category.id})}"
+                                            class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Xóa danh mục này?')"><i class="bi bi-trash"></i>
+                                            Xóa</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+
+</html>

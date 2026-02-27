@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head th:replace="~{admin/layout :: head}"></head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav th:replace="~{admin/layout :: sidebar(activePage='users')}"></nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <!-- Topbar -->
+        <div th:replace="~{admin/layout :: topbar}"></div>
+
+        <!-- Main Content -->
+        <div class="p-4">
+            <h2 class="text-dark fw-bold mb-4">Quản lý Người dùng</h2>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Tên đăng nhập</th>
+                                    <th scope="col">Email</th>
+                                    <th scope="col">Số điện thoại</th>
+                                    <th scope="col">Nhà cung cấp</th>
+                                    <th scope="col">Vai trò</th>
+                                    <th scope="col">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="user : ${users}">
+                                    <td th:text="${user.id}">1</td>
+                                    <td th:text="${user.username}" class="fw-bold">username</td>
+                                    <td th:text="${user.email}">email@example.com</td>
+                                    <td th:text="${user.phone != null ? user.phone : 'N/A'}">0123456789</td>
+                                    <td>
+                                        <span th:if="${user.provider == 'GOOGLE'}" class="badge bg-danger"><i
+                                                class="bi bi-google me-1"></i>Google</span>
+                                        <span th:unless="${user.provider == 'GOOGLE'}" class="badge bg-primary"><i
+                                                class="bi bi-person me-1"></i>Local</span>
+                                    </td>
+                                    <td>
+                                        <span th:each="role : ${user.roles}" th:text="${role.name}"
+                                            class="badge bg-secondary me-1">ROLE</span>
+                                    </td>
+                                    <td>
+                                        <form th:action="@{/admin/users/set-role}" method="post" class="d-flex gap-2"
+                                            style="min-width: 180px;">
+                                            <input type="hidden" name="userId" th:value="${user.id}">
+                                            <select name="roleId" class="form-select form-select-sm">
+                                                <option th:each="role : ${roles}" th:value="${role.id}"
+                                                    th:text="${role.name}"
+                                                    th:selected="${#lists.contains(user.roles, role)}">Role</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-success"><i
+                                                    class="bi bi-check-lg"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(users)}">
+                                    <td colspan="7" class="text-center py-4">Chưa có người dùng nào</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+
+</html>

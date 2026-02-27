@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head th:replace="~{admin/layout :: head}"></head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav th:replace="~{admin/layout :: sidebar(activePage='orders')}"></nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <!-- Topbar -->
+        <div th:replace="~{admin/layout :: topbar}"></div>
+
+        <!-- Main Content -->
+        <div class="p-4">
+            <h2 class="text-dark fw-bold mb-4">Quản lý Đơn đặt</h2>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th scope="col">Mã đơn</th>
+                                    <th scope="col">Ngày đặt</th>
+                                    <th scope="col">Khách hàng</th>
+                                    <th scope="col">Số điện thoại</th>
+                                    <th scope="col">Địa chỉ</th>
+                                    <th scope="col">Tổng tiền</th>
+                                    <th scope="col">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${orders}">
+                                    <td th:text="'#' + ${order.id}">#1</td>
+                                    <td th:text="${#dates.format(order.invoiceDate, 'dd/MM/yyyy HH:mm')}">01/01/2024
+                                    </td>
+                                    <td th:text="${order.recipientName}">Customer Name</td>
+                                    <td th:text="${order.phoneNumber}">0123456789</td>
+                                    <td th:text="${order.shippingAddress}">Address 123</td>
+                                    <td th:text="${order.price} + ' $'" class="text-success fw-bold">100.0 $</td>
+                                    <td>
+                                        <a th:href="@{/admin/orders/{id}(id=${order.id})}"
+                                            class="btn btn-sm btn-outline-info me-2"><i class="bi bi-eye"></i> Chi
+                                            tiết</a>
+                                        <a th:href="@{/admin/orders/edit/{id}(id=${order.id})}"
+                                            class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Sửa</a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(orders)}">
+                                    <td colspan="7" class="text-center py-4">Chưa có đơn hàng nào</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <th:block th:replace="~{admin/layout :: scripts}"></th:block>
+</body>
+
+</html>
